@@ -1,0 +1,7 @@
+title: "pisite-builder"
+eyebrow: SoloHost App
+description: "Pisite Builder helps you create, test, and publish beautiful web apps directly from your browser. Describe your idea in plain language, and let the AI build and deploy it effortlessly. Designed for everyone, with no codi"
+footer_hint: "Only enter required secrets (at most 2). Other settings use safe defaults."
+output_file: .env
+after_save: "Settings saved. Start the app from SoloHost."
+fields: []

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PiSite Builder - Trình Tạo Website Doanh Nghiệp</title>
+  <link rel="stylesheet" href="style.css">
+<style>.paf-made-by{position:fixed;right:8px;bottom:8px;width:min(72px,12vw);max-width:12vw;height:auto;object-fit:contain;opacity:.5;background:transparent;padding:0;border:0;box-shadow:none;filter:none;pointer-events:none;z-index:30}</style></head>
+<body>
+  <div class="app-layout responsive-layout">
+    <aside class="sidebar mobile-collapsible" style="padding: 1.5rem; gap: 1.25rem;">
+      <div class="brand" style="padding-bottom: 1rem; border-bottom: 1px solid var(--border-color, #e2e8f0);">
+        <h2 style="display: flex; align-items: center; gap: 0.5rem; font-size: 1.35rem;">🌐 PiSite Builder</h2>
+        <p style="margin-top: 0.35rem; color: var(--text-muted, #64748b); font-size: 0.9rem;">Tạo website chuyên nghiệp không cần lập trình</p>
+      </div>
+      <div class="site-list-header" style="margin-bottom: 1rem;">
+        <h3 style="font-size: 1rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted, #64748b);">📁 Quản Lý Dự Án Website</h3>
+        <p style="font-size: 0.8rem; color: #64748b; margin: 0.25rem 0 0.75rem 0;">Chọn dự án bên dưới hoặc tạo mới từ kho giao diện phong phú.</p>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn-secondary" onclick="openAiModal()" title="Tạo website bằng Trí Tuệ Nhân Tạo" style="display: flex; align-items: center; gap: 0.3rem;">✨ Trợ Lý AI</button>
+          <button class="btn-secondary" onclick="openTemplateLibraryModal()" title="Khám phá thư viện template chuyên nghiệp" style="display: flex; align-items: center; gap: 0.3rem;">📚 Thư Viện Mẫu</button>
+          <button class="btn-primary" onclick="createNewSite()" style="display: flex; align-items: center; gap: 0.3rem;">+ Tạo Trang Mới</button>
+        </div>
+      </div>
+
+      <!-- Modal Thư viện Template (Template Library Modal) -->
+      <div id="templateLibraryModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; justify-content:center; align-items:center;">
+        <div style="background:var(--card-bg, #ffffff); color:var(--text-color, #1e293b); padding:2rem; border-radius:12px; width:92%; max-width:850px; box-shadow:0 10px 25px rgba(0,0,0,0.2); max-height:90vh; overflow-y:auto; display:flex; flex-direction:column; gap:1.25rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <h3 style="margin:0; color:#2563eb; font-size:1.35rem;">📚 Thư Viện Mẫu Website (Template Library)</h3>
+              <p style="font-size:0.875rem; color:#64748b; margin-top:0.25rem;">Khám phá và chọn nhanh các mẫu website chuyên nghiệp được thiết kế sẵn cho doanh nghiệp của bạn.</p>
+            </div>
+            <button class="btn-secondary" onclick="closeTemplateLibraryModal()" style="padding:0.4rem 0.8rem;">✕ Đóng</button>
+          </div>
+
+          <!-- Thanh tìm kiếm & bộ lọc danh mục -->
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+            <input type="text" id="templateSearchInput" placeholder="🔍 Tìm kiếm tên mẫu, danh mục, mô tả..." oninput="filterTemplateLibrary()" style="flex:1; min-width:240px; padding:0.65rem 0.85rem; border:1px solid #cbd5e1; border-radius:6px; font-size:0.9rem; background:var(--input-bg,#fff); color:var(--text-color,#1e293b);">
+            <select id="templateCategoryFilter" onchange="filterTemplateLibrary()" style="padding:0.65rem 0.85rem; border:1px solid #cbd5e1; border-radius:6px; font-size:0.9rem; background:var(--input-bg,#fff); color:var(--text-color,#1e293b);">
+              <option value="all">Tất cả danh mục</option>
+              <option value="saas">SaaS & Công nghệ</option>
+              <option value="portfolio">Portfolio & Cá nhân</option>
+              <option value="corporate">Doanh nghiệp B2B</option>
+              <option value="restaurant">Nhà hàng & F&B</option>
+              <option value="ecommerce">Thương mại điện tử</option>
+              <option value="landing">Landing Page</option>
+            </select>
+          </div>
+
+          <!-- Lưới hiển thị các template (responsive grid) -->
+          <div id="templateGridContainer" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:1rem; max-height:55vh; overflow-y:auto; padding-right:0.25rem;">
+            <!-- Các card template sẽ được load động bằng JavaScript -->
+          </div>
+        </div>
+      </div>
+      
+      <!-- Modal AI Prompt -->
+      <div id="aiModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; justify-content:center; align-items:center;">
+        <div style="background:white; padding:2rem; border-radius:12px; width:90%; max-width:520px; box-shadow:0 10px 25px rgba(0,0,0,0.2); max-height:90vh; overflow-y:auto;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+            <h3 style="margin:0; color:#2563eb;">✨ Tạo Website Bằng Trí Tuệ Nhân Tạo</h3>
+            <span id="aiModalProviderBadge" style="font-size:0.75rem; background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe; padding:0.2rem 0.5rem; border-radius:12px; font-weight:600;">AI: Offline</span>
+          </div>
+          <p style="font-size:0.875rem; color:#64748b; margin-bottom:1rem;">Nhập mô tả doanh nghiệp hoặc ý tưởng của bạn (ví dụ: Quán cà phê acoustic, Công ty phần mềm, Shop thời trang...)</p>
+          
+          <div class="form-group" style="margin-bottom:1rem;">
+            <label style="font-size:0.85rem; font-weight:600; margin-bottom:0.35rem; display:block;">Chọn phong cách mẫu (Template)</label>
+            <select id="aiModalTemplateSelect" style="width:100%; padding:0.6rem; border:1px solid #e2e8f0; border-radius:6px; font-size:0.9rem;">
+              <option value="saas">Modern SaaS & Tech (Công nghệ hiện đại)</option>
+              <option value="portfolio">Minimal Portfolio & Creative (Sáng tạo & Cá nhân)</option>
+              <option value="corporate">Doanh Nghiệp Uy Tín (B2B, Dịch vụ chuyên nghiệp)</option>
+              <option value="restaurant">Nhà Hàng & Ẩm Thực (F&B, Quán cafe, Quán ăn)</option>
+              <option value="ecommerce">E-Commerce Store (Cửa hàng trực tuyến, Bán lẻ)</option>
+              <option value="landing">High-Conversion Landing Page (Trang đích chuyển đổi cao)</option>
+            </select>
+          </div>
+
+          <textarea id="aiPromptInput" rows="4" placeholder="Nhập mô tả ý tưởng trang web của bạn ở đây..." style="width:100%; padding:0.75rem; border:1px solid #e2e8f0; border-radius:6px; margin-bottom:1rem; font-family:inherit;"></textarea>
+          <div style="display:flex; justify-content:flex-end; gap:0.75rem;">
+            <button class="btn-secondary" onclick="closeAiModal()">Hủy</button>
+            <button class="btn-primary" id="btnSubmitAi" onclick="generateSiteWithAI()">Tạo Ngay</button>
+          </div>
+        </div>
+      </div>
+      <div id="sitesList" class="sites-list">
+        <!-- Sites loaded dynamically -->
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-bar" style="padding: 1rem 1.5rem; gap: 1rem;">
+        <div class="editor-title" id="editorHeaderTitle" style="font-weight: 600; font-size: 1.1rem;">Chọn một dự án để bắt đầu</div>
+        <div class="top-actions" style="display: flex; gap: 0.75rem; align-items: center;">
+          <button class="btn-secondary" onclick="toggleDarkMode()" title="Chuyển đổi giao diện sáng/tối" style="display: flex; align-items: center; gap: 0.35rem;">🌓 Chế độ tối</button>
+          <button class="btn-secondary" onclick="openAiSettingsModal()" title="Cấu hình AI Provider" style="display: flex; align-items: center; gap: 0.35rem;">⚙️ Cài đặt AI</button>
+          <div class="view-mode-toggle-group" style="display: flex; background: var(--card-bg, #f1f5f9); padding: 0.2rem; border-radius: 8px; border: 1px solid var(--border-color, #e2e8f0); gap: 0.25rem;">
+            <button class="btn-secondary active-mode" onclick="setPreviewMode('desktop')" id="btnDesktop" style="display: flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.75rem; border: none; background: transparent; cursor: pointer; border-radius: 6px; font-weight: 500;" title="Chế độ xem trên Máy tính">💻 Máy Tính</button>
+            <button class="btn-secondary" onclick="setPreviewMode('mobile')" id="btnMobile" style="display: flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.75rem; border: none; background: transparent; cursor: pointer; border-radius: 6px; font-weight: 500;" title="Chế độ xem trên Di động">📱 Di Động</button>
+          </div>
+          <button class="btn-accent" onclick="exportCurrentSite()" id="btnExport" style="display:none; align-items: center; gap: 0.35rem;">📥 Tải xuống</button>
+          <button class="btn-primary" onclick="saveCurrentSite()" id="btnSave" style="display:none; align-items: center; gap: 0.35rem;">💾 Lưu lại</button>
+        </div>
+      </header>
+      
+      <!-- Modal Cài đặt AI Provider -->
+      <div id="aiSettingsModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; justify-content:center; align-items:center;">
+        <div style="background:white; padding:2rem; border-radius:12px; width:90%; max-width:550px; box-shadow:0 10px 25px rgba(0,0,0,0.2); max-height:90vh; overflow-y:auto;">
+          <h3 style="margin-bottom:1rem; color:#2563eb;">⚙️ Cấu Hình AI Provider & API Key</h3>
+          <p style="font-size:0.875rem; color:#64748b; margin-bottom:1.25rem;">Lựa chọn nhà cung cấp AI và cung cấp khóa API tùy chỉnh hoặc sử dụng chế độ ngoại tuyến (Built-in Offline).</p>
+          
+          <div class="form-group">
+            <label>Nhà cung cấp AI (Provider)</label>
+            <select id="aiSettingProvider" style="width:100%; padding:0.75rem; border:1px solid #e2e8f0; border-radius:6px;" onchange="onProviderChange()">
+              <option value="offline">Hệ thống Offline (Mặc định)</option>
+              <option value="openai">OpenAI (GPT-4o, GPT-3.5)</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="anthropic">Anthropic Claude</option>
+              <option value="custom">Custom OpenAI-Compatible / Groq / DeepSeek</option>
+            </select>
+          </div>
+          
+          <div class="form-group" id="groupApiKey" style="display:none;">
+            <label>API Key</label>
+            <input type="password" id="aiSettingApiKey" placeholder="Nhập API Key của bạn (sk-...)" style="width:100%; padding:0.75rem; border:1px solid #e2e8f0; border-radius:6px;">
+          </div>
+          
+          <div class="form-group" id="groupModel" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+              <label style="margin:0;">Tên Model (Model Name)</label>
+              <button type="button" class="btn-small" onclick="loadAiModels()" style="font-size:0.75rem; padding:0.2rem 0.5rem;">↻ Tải danh sách Model</button>
+            </div>
+            <input type="text" id="aiSettingModel" list="aiModelSuggestions" placeholder="Ví dụ: gpt-4o, gemini-1.5-pro, claude-3-5-sonnet" style="width:100%; padding:0.75rem; border:1px solid #e2e8f0; border-radius:6px;">
+            <datalist id="aiModelSuggestions"></datalist>
+          </div>
+          
+          <div class="form-group" id="groupBaseUrl" style="display:none;">
+            <label>Base URL tùy chỉnh (Tùy chọn)</label>
+            <input type="text" id="aiSettingBaseUrl" placeholder="https://api.openai.com/v1" style="width:100%; padding:0.75rem; border:1px solid #e2e8f0; border-radius:6px;">
+          </div>
+          
+          <div id="aiTestResult" style="margin-bottom:1rem; font-size:0.875rem; display:none; padding:0.5rem; border-radius:4px;"></div>
+          
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <button class="btn-secondary" onclick="testAiProviderConnection()" type="button">🔌 Kiểm tra kết nối</button>
+            <div style="display:flex; gap:0.75rem;">
+              <button class="btn-secondary" onclick="closeAiSettingsModal()">Hủy</button>
+              <button class="btn-primary" onclick="saveAiSettings()">Lưu cấu hình</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <div class="editor-pane" id="editorPane" style="display:none;">
+          <div class="form-group" style="background: var(--card-bg, #eff6ff); padding: 1rem; border-radius: 8px; border: 1px solid #bfdbfe; margin-bottom: 1.5rem;">
+            <label style="color: #1e40af; margin-bottom: 0.5rem;">🎨 Giao diện Template</label>
+            <select id="siteTemplate" style="width: 100%; padding: 0.75rem; border: 1px solid #93c5fd; border-radius: 6px; font-weight: 600; color: #1e3a8a; background: var(--input-bg, white);" onchange="updatePreviewLive()">
+              <option value="saas">Modern SaaS & Tech (Công nghệ hiện đại)</option>
+              <option value="portfolio">Minimal Portfolio & Creative (Sáng tạo & Cá nhân)</option>
+              <option value="corporate">Doanh Nghiệp Uy Tín (B2B, Dịch vụ chuyên nghiệp)</option>
+              <option value="restaurant">Nhà Hàng & Ẩm Thực (F&B, Quán cafe, Quán ăn)</option>
+              <option value="ecommerce">E-Commerce Store (Cửa hàng trực tuyến, Bán lẻ)</option>
+              <option value="landing">High-Conversion Landing Page (Trang đích chuyển đổi cao)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tên doanh nghiệp / Tiêu đề</label>
+            <input type="text" id="siteTitle" placeholder="Ví dụ: Công ty TNHH Giải pháp Số">
+          </div>
+          <div class="form-group">
+            <label>Khẩu hiệu (Subtitle)</label>
+            <input type="text" id="siteSubtitle" placeholder="Ví dụ: Nền tảng công nghệ tin cậy cho mọi nhà">
+          </div>
+          <div class="form-group">
+            <label>Màu chủ đạo (Theme Color)</label>
+            <div class="color-picker-row">
+              <input type="color" id="siteColor" value="#2563eb">
+              <span id="colorCode">#2563eb</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Giới thiệu (About)</label>
+            <textarea id="siteAbout" rows="4" placeholder="Mô tả về doanh nghiệp hoặc dịch vụ..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Email liên hệ</label>
+            <input type="email" id="siteEmail" placeholder="contact@doanhnghiep.vn">
+          </div>
+          <div class="form-group">
+            <div class="services-header">
+              <label>Dịch vụ / Sản phẩm</label>
+              <button class="btn-small" onclick="addServiceRow()">+ Thêm dịch vụ</button>
+            </div>
+            <div id="servicesContainer">
+              <!-- Service rows -->
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-pane">
+          <div class="preview-wrapper desktop" id="previewWrapper">
+            <iframe id="previewFrame" src="about:blank"></iframe>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  
+  <script src="app.js"></script>
+<img class="paf-made-by" src="/made-by.png" alt="Made with App Builder — Pi SoloHost" onerror="this.onerror=null;this.style.display='none'"></body>
+</html>
